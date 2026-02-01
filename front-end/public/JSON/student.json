@@ -1,0 +1,123 @@
+[
+  {
+    "id": 1,
+    "name": "Ayushman Ganguly",
+    "team": "Innovation and R&D",
+    "role": "TEAM_LEAD",
+    "department": "ECE",
+    "email": "a.ganguly200@gmail.com",
+    "phone": "6289784796"
+  },
+  {
+    "id": 2,
+    "name": "Debasis Brahma",
+    "team": "Innovation and R&D",
+    "role": "COORDINATOR",
+    "department": "PST",
+    "email": "debasisbrahma700.db@gmail.com",
+    "phone": "9679648205"
+  },
+  {
+    "id": 3,
+    "name": "Debojyoti Mukherjee",
+    "team": "Innovation and R&D",
+    "role": "COORDINATOR",
+    "department": "CT",
+    "email": "debojyoti1632@gmail.com",
+    "phone": "9163012323"
+  },
+  {
+    "id": 4,
+    "name": "Anyesha Mukherjee",
+    "team": "Innovation and R&D",
+    "role": "COORDINATOR",
+    "department": "JFT",
+    "email": "anyeshamukherjee5@gmail.com",
+    "phone": "9635275235"
+  },
+
+  {
+    "id": 5,
+    "name": "Dola Gupta",
+    "team": "Startup",
+    "role": "TEAM_LEAD",
+    "department": "IT",
+    "email": "dola.ju@gmail.com",
+    "phone": "9836585694"
+  },
+  {
+    "id": 6,
+    "name": "Md. Shoaib Sajid",
+    "team": "Startup",
+    "role": "COORDINATOR",
+    "department": "ICE",
+    "email": "shoaibssk12158@gmail.com",
+    "phone": "7596900638"
+  },
+  {
+    "id": 7,
+    "name": "Priya Sardar",
+    "team": "Startup",
+    "role": "COORDINATOR",
+    "department": "EE",
+    "email": "sardarpriya17@gmail.com",
+    "phone": "8972777026"
+  },
+
+  {
+    "id": 8,
+    "name": "Aditya Banerjee",
+    "team": "Internship",
+    "role": "TEAM_LEAD",
+    "department": "BMI",
+    "email": "adityapuku@gmail.com",
+    "phone": "99903224284"
+  },
+  {
+    "id": 9,
+    "name": "Srijita Mandal",
+    "team": "Internship",
+    "role": "COORDINATOR",
+    "department": "PST",
+    "email": "srijitamandal04@gmail.com",
+    "phone": "7602021724"
+  },
+
+  {
+    "id": 10,
+    "name": "Nejarul Islam",
+    "team": "Social Media",
+    "role": "TEAM_LEAD",
+    "department": "CSE",
+    "email": "nejarulislam45@gmail.com",
+    "phone": "8609850867"
+  },
+  {
+    "id": 11,
+    "name": "Prity Mandal",
+    "team": "Social Media",
+    "role": "COORDINATOR",
+    "department": "PST",
+    "email": "mondalprity001@gmail.com",
+    "phone": "8420144307"
+  },
+
+  {
+    "id": 12,
+    "name": "Swastik Ray",
+    "team": "IPR",
+    "role": "TEAM_LEAD",
+    "department": "OE",
+    "email": "SwastikRay100@gmail.com",
+    "phone": "9831509363"
+  },
+  {
+    "id": 13,
+    "name": "Hyder Ali",
+    "team": "IPR",
+    "role": "COORDINATOR",
+    "department": "CT",
+    "email": "hachemtech_rs@caluniv.ac.in",
+    "phone": "7384834622"
+  }
+]

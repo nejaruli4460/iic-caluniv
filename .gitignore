@@ -1,0 +1,37 @@
+# dependencies
+font-end/node_modules/
+
+# Next.js build output
+font-end/.next/
+font-end/out/
+
+# production build
+font-end/build/
+
+# environment files
+font-end/.env
+font-end/.env.local
+font-end/.env.production
+.env.development
+
+# logs
+font-end/npm-debug.log*
+font-end/yarn-debug.log*
+font-end/yarn-error.log*
+font-end/pnpm-debug.log*
+
+# OS files
+.DS_Store
+
+# coverage
+font-end/coverage/
+
+# vercel
+font-end/.vercel
+
+#backend
+back-end/backend/target
+back-end/backend/.idea
+back-end/backend/.classpath
+back-end/backend/.project
+back-end/backend/.settings

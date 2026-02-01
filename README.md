@@ -1,198 +1,341 @@
-# 🚀 Next.js HeroUI Project
+# 🚀 IIC-CU Web Application
 
-A modern web application built using **Next.js (App Router)**, **React**, **HeroUI**, **Tailwind CSS**, and **Framer Motion**.
+Next.js (Frontend) + Spring Boot (Backend)
 
-This README will guide you through:
-- Installing Next.js
-- Setting up the project
-- Fixing common errors
-- Running and building the app
+A full-stack modern web application built using **Next.js (App Router)** for the frontend and **Spring Boot** for the backend REST API.
 
 ---
 
 ## 📌 Tech Stack
 
-- Next.js 14+ (App Router)
-- React 18
-- HeroUI
-- Tailwind CSS
-- Framer Motion
-- Yarn
+### 🖥 Frontend
+
+* Next.js 14+ (App Router)
+* React 18
+* HeroUI
+* Tailwind CSS
+* Framer Motion
+* GSAP
+* Yarn
+
+### ⚙ Backend
+
+* Spring Boot 3+
+* Spring Web
+* Spring Data JPA
+* Spring Security
+* JWT Authentication
+* Hibernate
+* MySQL / PostgreSQL
+* Lombok
+* ModelMapper
+* Maven
 
 ---
 
 ## 📁 Project Structure
 
+```
 project-root/
-├── src/
-│ ├── app/
-│ │ ├── layout.js
-│ │ ├── page.js
-│ │ └── globals.css
-│ │
-│ └── components/
-│ └── (all the jsx)
 │
-├── public/
-├── package.json
-├── yarn.lock
+├── frontend/
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── layout.js
+│   │   │   ├── page.js
+│   │   │   └── globals.css
+│   │   ├── components/
+│   │   └── api/
+│   ├── public/
+│   ├── package.json
+│   ├── yarn.lock
+│   └── README.md
+│
+├── backend/
+│   ├── src/main/java
+│   ├── src/main/resources
+│   ├── pom.xml
+│   └── application.yml
+│
 └── README.md
+```
 
 ---
 
-## ⚙️ System Requirements
+## ⚙ System Requirements
 
-Make sure you have:
-
-- Node.js 18+
-- Yarn
+* Node.js 18+
+* Yarn
+* Java 17+
+* Maven
+* MySQL / PostgreSQL
 
 Check versions:
 
+```
 node -v
 yarn -v
-
+java -version
+mvn -v
+```
 
 ---
 
-## 🚀 Create New Next.js Project
+## 🚀 Frontend Setup (Next.js)
 
-npx create-next-app iic-cu
-cd iic-cu
+Create project:
 
-I used 
+```
 yarn create next-app iic-cu
+cd iic-cu
+```
 
-then Recommended Selection:
-TypeScript? → No
-ESLint? → Yes
-Tailwind? → Yes
-src directory? → Yes
-App Router? → Yes
-Import alias? → No
+Recommended options:
 
+* TypeScript → No
+* ESLint → Yes
+* Tailwind CSS → Yes
+* src directory → Yes
+* App Router → Yes
+* Import alias → No
 
 ---
 
-## ▶️ Run Development Server
+## ▶ Run Frontend
 
+```
 yarn dev
-
-## Server path
-http://localhost:3000/
-
-
----
-
-## 📦 Install Required Libraries
-
-## 🧩 HeroUI Setup
-
-HeroUI components require client-side rendering.
-
-Always add at the top of UI components:
-
-```js
-"use client"
-
-🎨 Styling
-Global CSS
-src/app/globals.css
-
-Local CSS (Component)
-Navbar.module.css
-Routing (App Router)
-
-Create pages using folders:
-
-src/app/about/page.js   →  /about
-src/app/blog/page.js    →  /blog
-
-
-Example:
-
-export default function About() {
-  return <h1>About Page</h1>;
-}
-
-🔗 API Routes
-src/app/api/users/route.js
-
-export async function GET() {
-  return Response.json({ users: [] });
-}
-
+```
 
 Visit:
 
-http://localhost:3000/api/users
+```
+http://localhost:3000
+```
 
-🏗 Build for Production
+---
+
+## 🎨 UI & Styling
+
+Install UI libraries:
+
+```
+yarn add @heroui/react framer-motion gsap
+```
+
+HeroUI components require client-side rendering:
+
+```js
+"use client";
+```
+
+---
+
+## 🧭 Routing (App Router)
+
+```
+src/app/about/page.js   → /about
+src/app/blog/page.js    → /blog
+```
+
+Example:
+
+```js
+export default function About() {
+  return <h1>About Page</h1>;
+}
+```
+
+---
+
+## 🔗 API Routes (Next.js)
+
+```
+src/app/api/users/route.js
+```
+
+```js
+export async function GET() {
+  return Response.json({ users: [] });
+}
+```
+
+Test:
+
+```
+http://localhost:3000/api/users
+```
+
+---
+
+## 🏗 Build Frontend
+
+```
 yarn build
 yarn start
+```
 
-🧪 Common Errors & Fixes
-❌ Module not found
+---
+
+## ⚙ Backend Setup (Spring Boot)
+
+Create Spring Boot project using **Spring Initializr**:
+
+* Project: Maven
+* Language: Java
+* Spring Boot: 3+
+* Java: 17
+
+---
+
+## 📦 Backend Dependencies (pom.xml)
+
+```xml
+<dependencies>
+
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-security</artifactId>
+    </dependency>
+
+    <dependency>
+        <groupId>io.jsonwebtoken</groupId>
+        <artifactId>jjwt-api</artifactId>
+        <version>0.11.5</version>
+    </dependency>
+    <dependency>
+        <groupId>io.jsonwebtoken</groupId>
+        <artifactId>jjwt-impl</artifactId>
+        <version>0.11.5</version>
+    </dependency>
+    <dependency>
+        <groupId>io.jsonwebtoken</groupId>
+        <artifactId>jjwt-jackson</artifactId>
+        <version>0.11.5</version>
+    </dependency>
+
+    <dependency>
+        <groupId>com.mysql</groupId>
+        <artifactId>mysql-connector-j</artifactId>
+    </dependency>
+
+    <dependency>
+        <groupId>org.projectlombok</groupId>
+        <artifactId>lombok</artifactId>
+        <scope>provided</scope>
+    </dependency>
+
+    <dependency>
+        <groupId>org.modelmapper</groupId>
+        <artifactId>modelmapper</artifactId>
+        <version>3.1.1</version>
+    </dependency>
+
+</dependencies>
+```
+
+---
+
+## ▶ Run Backend
+
+```
+mvn spring-boot:run
+```
+
+Backend URL:
+
+```
+http://localhost:8080
+```
+
+---
+
+## 🔐 Authentication Flow
+
+* Login API generates JWT
+* JWT sent to frontend
+* Stored in HTTP-only cookie
+* Used for protected APIs
+* Token destroyed on logout
+
+---
+
+## 🧪 Common Errors & Fixes
+
+Module not found:
+
+```
 yarn install
+```
 
-❌ framer-motion missing
+Framer Motion missing:
+
+```
 yarn add framer-motion
+```
 
-❌ HeroUI error
+HeroUI error:
+
+```
 yarn add @heroui/react
+```
 
-❌ Clear cache
-rm -rf node_modules yarn.lock
-yarn install
+Clear cache (Windows):
 
-
-(Windows)
-
+```
 rmdir /s /q node_modules
 del yarn.lock
 yarn install
+```
 
-📌 Best Practices
+---
 
-Keep components in src/components
+## 🌍 Deployment
 
-Use App Router (src/app)
+### Frontend
 
-Use "use client" for UI components
+* Vercel
+* Netlify
+* AWS
+* DigitalOcean
 
-Use Tailwind for styling
+### Backend
 
-Use API routes for backend
+* AWS EC2
+* DigitalOcean Droplet
+* Railway
+* Render
 
-###ShadcnUI
+---
 
-### GSAp
-yarn add gsap
+## 📌 Best Practices
 
+* Use App Router (`src/app`)
+* Keep UI in `src/components`
+* Use `"use client"` only when required
+* Use DTOs in Spring Boot
+* Never expose secrets in frontend
+* Use environment variables
 
-🌍 Deployment
+---
 
-Build the app:
-
-yarn build
-
-
-Deploy on:
-
-Vercel
-
-Netlify
-
-AWS
-
-DigitalOcean
-
-📄 License
+## 📄 License
 
 Open-source. Free to use and modify.
 
-❤️ Author
+---
 
-Built with ❤️ using Next.js & React
+## ❤️ Author
 
-## Nejarul Islam
+**Nejarul Islam**
+Built with ❤️ using Next.js & Spring Boot

@@ -1,18 +1,18 @@
 # dependencies
-font-end/node_modules/
+front-end/node_modules/
 
 # Next.js build output
-font-end/.next/
-font-end/out/
+front-end/.next/
+front-end/out/
 
 # production build
-font-end/build/
+front-end/build/
 
 # environment files
-font-end/.env
-font-end/.env.local
-font-end/.env.production
-.env.development
+front-end/.env
+front-end/.env.local
+front-end/.env.production
+front-end/.env.development
 
 # logs
 font-end/npm-debug.log*

@@ -1,71 +1,131 @@
 "use client";
 
-import { useParams } from "next/navigation";
-import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 import Image from "next/image";
+import { ArrowLeft, CalendarDays, ImageIcon, Loader2 } from "lucide-react";
 
 export default function ViewEvent() {
   const { id } = useParams();
+  const router = useRouter();
   const eventId = Number(id);
 
-  // 🔹 Static mock events
-  const events = [
-    {
-      id: 1,
-      title: "Innovators Connect – Tandem 2025",
-      date: "2025-06-10",
-      description:
-        "A two-week immersion programme connecting young innovators from India and Germany.",
-      banner: "/images/event-gallery/cu-1.jpg", // public/events/event1.jpg
-    },
-    {
-      id: 2,
-      title: "Startup Awareness Program",
-      date: "2024-11-15",
-      description:
-        "An awareness session for early-stage founders on funding and incubation.",
-      banner: "/events/event2.jpg",
-    },
-  ];
+  const [event, setEvent] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const event = events.find(ev => ev.id === eventId);
+  useEffect(() => {
+    async function loadEvent() {
+      try {
+        const res = await fetch(`http://localhost:8080/api/events/${eventId}`);
+        if (!res.ok) throw new Error("Failed to load event");
+        const data = await res.json();
+        setEvent(data);
+      } catch (err) {
+        setError("Failed to load event");
+      } finally {
+        setLoading(false);
+      }
+    }
 
-  if (!event) return <p className="p-6">Event not found</p>;
+    if (!Number.isNaN(eventId)) {
+      loadEvent();
+    }
+  }, [eventId]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="flex items-center gap-2 text-sm text-slate-600">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          Loading event...
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !event) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <p className="text-sm text-red-600">{error || "Event not found"}</p>
+      </div>
+    );
+  }
+
+  const title = event?.Title || event?.title || "Untitled Event";
+  const date = event?.eventDate || event?.date || "";
+  const description =
+    event?.Desc ||
+    event?.description ||
+    event?.Description ||
+    event?.eventDescription ||
+    "";
+  const bannerId = event?.Banner ?? event?.EventId ?? eventId;
+  const bannerUrl =
+    event?.bannerUrl ||
+    event?.BannerUrl ||
+    event?.image ||
+    event?.Image ||
+    `http://localhost:8080/api/events/image/${bannerId}`;
 
   return (
-    <div className="max-w-3xl mx-auto p-6 space-y-5">
-      {/* 🖼 Banner */}
-      <div className="relative w-full h-64 rounded-xl overflow-hidden shadow">
-        <Image
-          src={event.banner}
-          alt={event.title}
-          fill
-          className="object-cover"
-          priority
-        />
-      </div>
+    <div className="min-h-screen bg-slate-50 p-6">
+      <div className="mx-auto w-full max-w-4xl space-y-6">
+        <div className="flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 shadow-sm hover:bg-slate-50"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back
+          </button>
 
-      {/* 📌 Content */}
-      <h2 className="text-3xl font-bold text-gray-800">
-        {event.title}
-      </h2>
+          <div className="text-xs text-slate-500">Event ID: {eventId}</div>
+        </div>
 
-      <p className="text-gray-500">
-        📅 {event.date}
-      </p>
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg">
+          <div className="relative h-72 w-full bg-slate-100">
+            {bannerUrl ? (
+              <Image
+                src={bannerUrl}
+                alt={title}
+                fill
+                className="object-cover"
+                priority
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center text-slate-400">
+                <ImageIcon className="h-6 w-6" />
+              </div>
+            )}
+            <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/60 to-transparent" />
+            <div className="absolute bottom-4 left-6 right-6 text-white">
+              <h1 className="text-2xl font-semibold">{title}</h1>
+              {date && (
+                <div className="mt-1 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs">
+                  <CalendarDays className="h-3.5 w-3.5" />
+                  {date}
+                </div>
+              )}
+            </div>
+          </div>
 
-      <p className="text-gray-700 leading-relaxed">
-        {event.description}
-      </p>
+          <div className="p-6 sm:p-8 space-y-4">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-500">Description</h2>
+              <p className="mt-2 text-slate-700 leading-relaxed">
+                {description || "No description provided."}
+              </p>
+            </div>
 
-      {/* 🔗 Actions */}
-      <div className="pt-4">
-        <Link
-          href={`/admin/manage-event/${eventId}/edit`}
-          className="inline-flex items-center gap-2 text-blue-600 hover:underline"
-        >
-          ✏️ Edit Event
-        </Link>
+            <div className="flex flex-wrap gap-3">
+              <span className="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600">
+                Status: {new Date(date) >= new Date() ? "Upcoming" : "Past"}
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

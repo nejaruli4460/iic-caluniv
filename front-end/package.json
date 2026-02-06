@@ -11,6 +11,7 @@
   "dependencies": {
     "@heroui/navbar": "^2.2.27",
     "@heroui/react": "^2.8.7",
+    "@hookform/resolvers": "^5.2.2",
     "@radix-ui/react-label": "^2.1.8",
     "@radix-ui/react-slot": "^1.2.4",
     "axios": "^1.13.2",
@@ -19,14 +20,19 @@
     "create": "^0.5.5",
     "framer-motion": "^12.27.1",
     "gsap": "^3.14.2",
-    "lucide-react": "^0.562.0",
+    "lucide-react": "^0.563.0",
     "next": "14.2.5",
+    "radix-ui": "^1.4.3",
     "react": "18.2.0",
     "react-dom": "18.2.0",
+    "react-hook-form": "^7.71.1",
+    "react-top-loading-bar": "^3.0.2",
     "semantic-ui-css": "^2.5.0",
     "semantic-ui-react": "^2.1.5",
     "shadcn": "^3.7.0",
-    "tailwind-merge": "^3.4.0"
+    "sonner": "^2.0.7",
+    "tailwind-merge": "^3.4.0",
+    "zod": "^4.3.6"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

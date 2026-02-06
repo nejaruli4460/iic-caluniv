@@ -1,61 +1,21 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
-import { useState } from "react";
 
-const eventsData = [
-  {
-    title: "Web Development Workshop",
-    date: "Mar 15, 2024",
-    location: "Main Campus",
-    description:
-      "Learn modern web development with HTML, CSS, and JavaScript from industry experts.",
-    image: "/images/event1.jpg",
-  },
-  {
-    title: "Entrepreneurship Seminar",
-    date: "Mar 22, 2024",
-    location: "Auditorium",
-    description:
-      "Discover startup success stories and learn valuable lessons from experienced founders.",
-    image: "/images/event2.jpg",
-  },
-  {
-    title: "Innovation Hackathon",
-    date: "Apr 05, 2024",
-    location: "Tech Lab",
-    description:
-      "24-hour coding marathon to build innovative solutions for real-world problems.",
-    image: "/images/event3.jpg",
-  },
-  {
-    title: "Industry Connect Meet",
-    date: "Apr 12, 2024",
-    location: "Convention Hall",
-    description:
-      "Network with industry leaders and explore exciting career opportunities.",
-    image: "/images/event4.jpg",
-  },
-  {
-    title: "AI & Machine Learning Workshop",
-    date: "Apr 20, 2024",
-    location: "Lab 201",
-    description:
-      "Introduction to artificial intelligence and machine learning applications in business.",
-    image: "/images/event5.jpg",
-  },
-  {
-    title: "IP & Patent Rights Seminar",
-    date: "May 10, 2024",
-    location: "Seminar Room",
-    description:
-      "Understanding intellectual property rights and patent filing process.",
-    image: "/images/event6.jpg",
-  },
-];
-
-export default function Page() {
+export default function PastEvents() {
+  const [events, setEvents] = useState([]);
   const [visibleCount, setVisibleCount] = useState(3);
+
+  useEffect(() => {
+    fetch("http://localhost:8080/api/events")
+      .then(res => res.json())
+      .then(data => {
+        const today = new Date();
+        const past = data.filter(e => new Date(e.eventDate) < today);
+        setEvents(past);
+      });
+  }, []);
 
   return (
     <div className="bg-slate-50 min-h-screen">
@@ -72,39 +32,40 @@ export default function Page() {
 
       {/* Events Grid */}
       <div className="max-w-7xl mx-auto px-6 py-20">
-
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-10">
 
-          {eventsData.slice(0, visibleCount).map((event, index) => (
+          {events.slice(0, visibleCount).map(event => (
             <div
-              key={index}
+              key={event.EventId}
               className="bg-white border border-slate-200 rounded-xl shadow-md hover:shadow-xl transition overflow-hidden"
             >
               {/* Image */}
               <div className="relative h-[230px] overflow-hidden">
                 <Image
-                  src={event.image}
+                  src={`http://localhost:8080/api/events/image/${event.Banner}`}
                   fill
                   className="object-cover hover:scale-105 transition"
-                  alt={event.title}
+                  alt={event.Title}
                 />
               </div>
 
               {/* Content */}
               <div className="p-6">
                 <h3 className="text-lg font-semibold text-blue-900 mb-2">
-                  {event.title}
+                  {event.Title}
                 </h3>
 
                 <p className="text-sm text-slate-600 mb-4 leading-relaxed">
-                  {event.description}
+                  {event.Description}
                 </p>
 
                 <div className="flex justify-between items-center text-sm text-slate-500 border-t pt-4">
-                  <span>{event.location}</span>
-                  <a href="#" className="text-blue-700 font-medium hover:underline">
-                    Learn More →
-                  </a>
+                  <span>
+                    {new Date(event.eventDate).toDateString()}
+                  </span>
+                  <span className="text-slate-400 italic">
+                    Completed
+                  </span>
                 </div>
               </div>
             </div>
@@ -113,7 +74,7 @@ export default function Page() {
         </div>
 
         {/* Load More */}
-        {visibleCount < eventsData.length && (
+        {visibleCount < events.length && (
           <div className="text-center mt-16">
             <button
               onClick={() => setVisibleCount(visibleCount + 3)}

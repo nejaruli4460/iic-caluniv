@@ -4,10 +4,7 @@ import com.backend.backend.DTOs.UserRequestDTO;
 import com.backend.backend.DTOs.UserResponseDTO;
 import com.backend.backend.Entities.Role;
 import com.backend.backend.Entities.User;
-import com.backend.backend.Repository.RoleRepository;
-import com.backend.backend.Repository.UserRepository;
-import com.backend.backend.Repository.RoleRepository;
-import com.backend.backend.Repository.UserRepository;
+
 import com.backend.backend.Utils.FileUploadUtil;
 import com.backend.backend.Utils.PasswordUtil;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +13,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -27,6 +29,17 @@ public class UserService {
     private final com.backend.backend.Repository.UserRepository userRepository;
     private final com.backend.backend.Repository.RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private static final String UPLOAD_DIR="uploads/users/";
+
+    public String imageFilenameGetter(MultipartFile image) throws IOException {
+        File dir = new File(UPLOAD_DIR);
+        if (!dir.exists()) dir.mkdirs();
+
+        String filename = "event_" + System.currentTimeMillis() + "_" + image.getOriginalFilename();
+        Path filePath = Paths.get(UPLOAD_DIR, filename);
+        Files.write(filePath, image.getBytes());
+        return filename;
+    }
 
     /* ================= CREATE ================= */
     @Transactional
@@ -42,10 +55,10 @@ public class UserService {
         user.setEmailId(dto.getEmailId());
         user.setStatus(dto.getStatus());
         user.setRole(role);
-        user.setPassword(passwordEncoder.encode(rawPassword));
+        user.setPassword(rawPassword);
 
         if (image != null && !image.isEmpty()) {
-            user.setImagePath(FileUploadUtil.saveUserImage(image));
+            user.setImagePath(this.imageFilenameGetter(image));
         }
 
         User saved = userRepository.save(user);
@@ -68,7 +81,8 @@ public class UserService {
                 .collect(Collectors.toList());
     }
 
-    public UserResponseDTO getUserById(Long id) {
+    public UserResponseDTO
+    getUserById(Long id) {
         return mapToDTO(userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User not found")));
     }
@@ -111,8 +125,7 @@ public class UserService {
 
         /* ===== IMAGE UPDATE (OPTIONAL) ===== */
         if (image != null && !image.isEmpty()) {
-            String imagePath = FileUploadUtil.saveUserImage(image);
-            user.setImagePath(imagePath);
+            user.setImagePath(this.imageFilenameGetter(image));
         }
 
         User updated = userRepository.save(user);
@@ -133,7 +146,8 @@ public class UserService {
                 user.getUserName(),
                 user.getEmailId(),
                 user.getStatus(),
-                user.getImagePath()
+                user.getImagePath(),
+                user.getPassword()
         );
     }
 }

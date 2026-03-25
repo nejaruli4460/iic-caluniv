@@ -8,11 +8,16 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
+@CrossOrigin
 public class UserController {
 
     private final UserService userService;
@@ -51,6 +56,21 @@ public class UserController {
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id) {
         userService.deleteUser(id);
+    }
+    @GetMapping("/image/{name}")
+    public ResponseEntity<byte[]> getEventImage(@PathVariable String name) throws IOException {
+
+        Path imagePath = Paths.get("uploads/users/", name);
+
+        if (!Files.exists(imagePath)) {
+            return ResponseEntity.notFound().build();
+        }
+
+        byte[] imageBytes = Files.readAllBytes(imagePath);
+
+        return ResponseEntity.ok()
+                .header("Content-Type", Files.probeContentType(imagePath))
+                .body(imageBytes);
     }
 }
 

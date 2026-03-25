@@ -14,4 +14,5 @@ public class UserResponseDTO {
     private String emailId;
     private String status;
     private String imagePath;
+    private String Password;
 }

@@ -14,7 +14,7 @@ import java.util.Set;
 @Getter
 @Setter
 @RequiredArgsConstructor
-@Table(name = "users")
+@Table(name = "user")
 public class User {
 
     @Id

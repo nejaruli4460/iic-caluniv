@@ -1,19 +1,26 @@
 "use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import { useState, useRef, useEffect } from "react";
-import { Grip, LogIn } from "lucide-react";
+import { LogIn } from "lucide-react";
 import { useLoader } from "./context/loader-context";
 import { usePathname } from "next/navigation";
+
 export default function MainNav() {
-  const { setLoading } = useLoader()
-   const pathname = usePathname()
+  const { setLoading } = useLoader();
+  const pathname = usePathname();
+
   const [open, setOpen] = useState(false);
   const [councilOpen, setCouncilOpen] = useState(false);
   const [eventsOpen, setEventsOpen] = useState(false);
   const [innovationOpen, setInnovationOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   const navRef = useRef(null);
+  const mobilePanelRef = useRef(null);
+
+  const isActive = (href) => pathname === href;
 
   const closeAll = () => {
     setOpen(false);
@@ -22,277 +29,334 @@ export default function MainNav() {
     setInnovationOpen(false);
   };
 
-  /* Close on click outside */
+  /* Scroll effect */
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  /* Close outside */
   useEffect(() => {
     const handleClickOutside = (e) => {
-      if (navRef.current && !navRef.current.contains(e.target)) {
-        closeAll();
-      }
-    };
+      if (!navRef.current) return;
 
-    const handleEscape = (e) => {
-      if (e.key === "Escape") closeAll();
+      // Ignore clicks inside the navbar or the mobile sidebar.
+      if (navRef.current.contains(e.target)) return;
+      if (mobilePanelRef.current && mobilePanelRef.current.contains(e.target)) return;
+
+      closeAll();
     };
 
     document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleEscape);
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleEscape);
     };
   }, []);
-  const handleNavClick = (href) => {
-    if (href !== pathname) {
-      setLoading(true)
-    }
-    closeAll()
-  }
-  useEffect(() => {
-    setLoading(false)
-  }, [pathname, setLoading])
 
-  /* Lock body scroll when mobile menu open */
+  const handleNavClick = (href) => {
+    if (href !== pathname) setLoading(true);
+    closeAll();
+  };
+
+  useEffect(() => {
+    setLoading(false);
+  }, [pathname]);
+
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "auto";
   }, [open]);
 
   return (
     <>
-    <nav ref={navRef} className="shadow-lg sticky top-0 z-50 bg-white w-full">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
+      {/* NAVBAR */}
+      <nav
+        ref={navRef}
+        className={`sticky top-0 z-50 transition-all duration-300 ${
+          scrolled
+            ? "bg-white/80 backdrop-blur-md shadow-md h-14"
+            : "bg-white h-16 shadow-lg"
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 flex justify-between items-center h-full">
 
-          {/* Logo */}
-          <div className="flex items-center space-x-2">
-            <Image src="/images/logo/iic-logo.png" width={44} height={44} alt="IIC Logo" />
-            <Image src="/images/logo/University_of_Calcutta_logo.svg" width={44} height={44} alt="CU Logo" />
+          {/* LOGO */}
+          <div className="flex items-center gap-2">
+            <Image src="/images/logo/iic-logo.png" width={40} height={40} alt="logo" />
+            <Image src="/images/logo/University_of_Calcutta_logo.svg" width={40} height={40} alt="logo" />
           </div>
 
-          {/* Desktop Menu */}
-          <div className="hidden md:flex items-center space-x-6 font-medium">
+          {/* DESKTOP MENU */}
+          <div className="hidden md:flex items-center gap-6 font-medium">
 
-            <Link href="/" className="hover:text-blue-600" onClick={() => handleNavClick("/")}>Home</Link>
-            <Link href="/main/about" className="hover:text-blue-600" onClick={() => handleNavClick("/main/about")}>About Us</Link>
-
-            {/* Council */}
-            <div className="relative">
-              <button
-                onClick={() => setCouncilOpen(!councilOpen)}
-                className="flex items-center gap-1 hover:text-blue-600"
+            {[
+              { name: "Home", href: "/" },
+              { name: "About Us", href: "/main/about" },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => handleNavClick(item.href)}
+                className={`relative group ${
+                  isActive(item.href)
+                    ? "text-blue-600 font-semibold"
+                    : "text-gray-700"
+                }`}
               >
-                Council
-                <span className={`transition-transform ${councilOpen ? "rotate-180" : ""}`}>▾</span>
-              </button>
+                {item.name}
+                <span className={`absolute left-0 -bottom-1 h-[2px] bg-blue-600 transition-all duration-300 ${
+                  isActive(item.href) ? "w-full" : "w-0 group-hover:w-full"
+                }`} />
+              </Link>
+            ))}
 
-              {councilOpen && (
-                <div className="absolute top-8 left-0 bg-white shadow-lg rounded-lg w-56 py-2 border">
-                  <Link href="/main/council/iic-structure" className="block px-4 py-2 hover:bg-gray-100" onClick={() => handleNavClick("/main/council/iic-structure")}>
-                    IIC Structure
-                  </Link>
-                  <Link href="/main/council/student-coordinators" className="block px-4 py-2 hover:bg-gray-100" onClick={() => handleNavClick("/main/council/student-coordinators")} >
-                    Student Coordinators
-                  </Link>
-                </div>
-              )}
-            </div>
+            {/* DROPDOWNS */}
+            <Dropdown title="Council" open={councilOpen} setOpen={setCouncilOpen}>
+              <Item href="/main/council/iic-structure" label="IIC Structure" />
+              <Item href="/main/council/student-coordinators" label="Student Coordinators" />
+            </Dropdown>
 
-            {/* Events */}
+            <Dropdown title="Events" open={eventsOpen} setOpen={setEventsOpen}>
+              <Item href="/main/events/upcoming" label="Upcoming Events" />
+              <Item href="/main/events/past" label="Past Events" />
+            </Dropdown>
+
+            {/* MEGA MENU */}
             <div className="relative">
-              <button
-                onClick={() => setEventsOpen(!eventsOpen)}
-                className="flex items-center gap-1 hover:text-blue-600"
-              >
-                Events
-                <span className={`transition-transform ${eventsOpen ? "rotate-180" : ""}`}>▾</span>
-              </button>
-
-              {eventsOpen && (
-                <div className="absolute top-8 left-0 bg-white shadow-lg rounded-lg w-56 py-2 border">
-                  <Link href="/main/events/upcoming" className="block px-4 py-2 hover:bg-gray-100" onClick={() => handleNavClick("/main/events/upcoming")}>
-                    Upcoming Events
-                  </Link>
-                  <Link href="/main/events/past" className="block px-4 py-2 hover:bg-gray-100" onClick={() => handleNavClick("/main/events/past")}>
-                    Past Events
-                  </Link>
-                </div>
-              )}
-            </div>
-
-            {/* Innovation */}
-            <div className="relative">
-              <button
-                onClick={() => setInnovationOpen(!innovationOpen)}
-                className="flex items-center gap-1 hover:text-blue-600"
-              >
-                Innovation
-                <span className={`transition-transform ${innovationOpen ? "rotate-180" : ""}`}>▾</span>
+              <button onClick={() => setInnovationOpen(!innovationOpen)} className="hover:text-blue-600">
+                Innovation ▾
               </button>
 
               {innovationOpen && (
-                <div className="absolute top-8 left-0 bg-white shadow-lg rounded-lg w-56 py-2 border">
-                  <Link href="/main/innovation/startups" className="block px-4 py-2 hover:bg-gray-100" onClick={() => handleNavClick("/main/innovation/startups")}>
-                    Startups
-                  </Link>
-                  <Link href="/main/innovation/industry" className="block px-4 py-2 hover:bg-gray-100" onClick={() => handleNavClick("/main/innovation/industry")}>
-                    Industry
-                  </Link>
+                <div className="absolute top-10 left-0 bg-white shadow-xl rounded-xl p-6 w-[420px] grid grid-cols-2 gap-6 border">
+                  <div>
+                    <h3 className="text-blue-600 font-semibold mb-2">Startups</h3>
+                    <Item href="/main/innovation/startups" label="Explore Startups" />
+                  </div>
+                  <div>
+                    <h3 className="text-blue-600 font-semibold mb-2">Industry</h3>
+                    <Item href="/main/innovation/industry" label="Partnerships" />
+                  </div>
                 </div>
               )}
             </div>
 
-            <Link href="/main/collaborations" className="hover:text-blue-600" onClick={() => handleNavClick("/main/collaborations")}>Collaborations</Link>
-            <Link href="/main/announcement" className="hover:text-blue-600" onClick={() => handleNavClick("/main/announcement")}>Announcements</Link>
-            <Link href="/main/gallery" className="hover:text-blue-600" onClick={() => handleNavClick("/main/gallery")}>Gallery</Link>
-            <Link href="/main/contact" className="hover:text-blue-600" onClick={() => handleNavClick("/main/contact")}>Contact</Link>
+            {[
+              { name: "Collaborations", href: "/main/collaborations" },
+              { name: "Innovation Conclave", href: "/main/innovation-conclave" },
+              { name: "Announcements", href: "/main/announcement" },
+              { name: "Gallery", href: "/main/gallery" },
+              { name: "Contact", href: "/main/contact" },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => handleNavClick(item.href)}
+                className={`relative group ${
+                  isActive(item.href)
+                    ? "text-blue-600 font-semibold"
+                    : "text-gray-700"
+                }`}
+              >
+                {item.name}
+                <span className={`absolute left-0 -bottom-1 h-[2px] bg-blue-600 transition-all duration-300 ${
+                  isActive(item.href) ? "w-full" : "w-0 group-hover:w-full"
+                }`} />
+              </Link>
+            ))}
           </div>
 
-          {/* Desktop Login */}
+          {/* LOGIN */}
           <div className="hidden md:block">
             <Link
               href="/auth/login"
-              className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
-            onClick={() => handleNavClick("/auth/login")}>
-              Login <LogIn />
+              onClick={() => handleNavClick("/auth/login")}
+              className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-4 py-2 rounded-xl shadow hover:scale-105 transition"
+            >
+              Login <LogIn size={18} />
             </Link>
           </div>
 
-          {/* Mobile Button */}
-          <button
-            className="md:hidden text-2xl"
-            onClick={() => setOpen(!open)}
-          >
-            <Grip />
+          {/* HAMBURGER */}
+          <button onClick={() => setOpen(!open)} className="md:hidden flex flex-col gap-1">
+            <span className={`h-[3px] w-6 bg-black transition ${open ? "rotate-45 translate-y-2" : ""}`} />
+            <span className={`h-[3px] w-6 bg-black transition ${open ? "opacity-0" : ""}`} />
+            <span className={`h-[3px] w-6 bg-black transition ${open ? "-rotate-45 -translate-y-2" : ""}`} />
           </button>
         </div>
-      </div>
+      </nav>
 
-      {/* Backdrop */}
-      {open && (
-        <div
-          className="fixed inset-0 z-40 md:hidden"
-          onClick={closeAll}
-        />
-      )}
-
-      {/* Mobile Menu */}
-      {/* Backdrop */}
+      {/* BACKDROP */}
 {open && (
   <div
-    className="fixed inset-0 bg-black/40 z-40 md:hidden"
+    className="fixed inset-0 bg-black/40 z-40"
     onClick={closeAll}
   />
 )}
 
-{/* Mobile Sidebar */}
-{open && (
-  <div className="fixed top-0 right-0 h-full w-72 bg-white shadow-xl z-50 md:hidden flex flex-col">
-
-    {/* Header */}
-    <div className="flex items-center justify-between px-4 py-4 border-b">
-      <div className="flex items-center gap-2">
-        <Image src="/images/logo/iic-logo.png" width={36} height={36} alt="IIC" />
-        <span className="font-semibold text-blue-900">IIC CU</span>
-      </div>
-
-      <button onClick={closeAll} className="text-2xl font-bold text-slate-700">
-        ×
-      </button>
+{/* MOBILE SIDEBAR */}
+<div
+  ref={mobilePanelRef}
+  onClick={(e) => e.stopPropagation()}
+  className={`fixed top-0 right-0 h-full w-80 bg-white z-50 shadow-2xl 
+  transform transition-transform duration-300 flex flex-col
+  ${open ? "translate-x-0" : "translate-x-full"}`}
+>
+  {/* HEADER */}
+  <div className="flex items-center justify-between px-5 py-4 border-b">
+    <div className="flex items-center gap-2">
+      <Image src="/images/logo/iic-logo.png" width={32} height={32} alt="logo" />
+      <span className="font-semibold text-blue-700">IIC CU</span>
     </div>
-
-    {/* Menu */}
-    <div className="flex-1 overflow-y-auto divide-y">
-
-      <Link className="block px-5 py-4 font-medium hover:bg-slate-100" href="/" onClick={() => handleNavClick("/")}>Home</Link>
-     
-      <Link className="block px-5 py-4 font-medium hover:bg-slate-100" href="/main/about" onClick={() => handleNavClick("/main/about")}>About Us</Link>
-
-      {/* Council */}
-      <div>
-        <button
-          onClick={() => setCouncilOpen(!councilOpen)}
-          className="w-full flex justify-between items-center px-5 py-4 font-medium hover:bg-slate-100"
-        >
-          Council
-          <span>{councilOpen ? "▲" : "▼"}</span>
-        </button>
-
-        {councilOpen && (
-          <div className="bg-slate-50">
-            <Link onClick={() => handleNavClick("/main/council/iic-structure")} href="/main/council/iic-structure" className="block px-10 py-3 text-sm hover:bg-slate-200">
-              IIC Structure
-            </Link>
-            <Link onClick={() => handleNavClick("/main/council/student-coordinators")} href="/main/council/student-coordinators" className="block px-10 py-3 text-sm hover:bg-slate-200">
-              Student Coordinators
-            </Link>
-          </div>
-        )}
-      </div>
-
-      {/* Events */}
-      <div>
-        <button
-          onClick={() => setEventsOpen(!eventsOpen)}
-          className="w-full flex justify-between items-center px-5 py-4 font-medium hover:bg-slate-100"
-        >
-          Events
-          <span>{eventsOpen ? "▲" : "▼"}</span>
-        </button>
-
-        {eventsOpen && (
-          <div className="bg-slate-50">
-            <Link onClick={() => handleNavClick("/main/events/upcoming")} href="/main/events/upcoming" className="block px-10 py-3 text-sm hover:bg-slate-200">
-              Upcoming Events
-            </Link>
-            <Link onClick={() => handleNavClick("/main/events/past")} href="/main/events/past" className="block px-10 py-3 text-sm hover:bg-slate-200">
-              Past Events
-            </Link>
-          </div>
-        )}
-      </div>
-
-      {/* Innovation */}
-      <div>
-        <button
-          onClick={() => setInnovationOpen(!innovationOpen)}
-          className="w-full flex justify-between items-center px-5 py-4 font-medium hover:bg-slate-100"
-        >
-          Innovation
-          <span>{innovationOpen ? "▲" : "▼"}</span>
-        </button>
-
-        {innovationOpen && (
-          <div className="bg-slate-50">
-            <Link onClick={() => handleNavClick("/main/innovation/startups")} href="/main/innovation/startups" className="block px-10 py-3 text-sm hover:bg-slate-200">
-              Startups
-            </Link>
-            <Link onClick={() => handleNavClick("/main/innovation/industry")} href="/main/innovation/industry" className="block px-10 py-3 text-sm hover:bg-slate-200">
-              Industry
-            </Link>
-          </div>
-        )}
-      </div>
-
-      <Link onClick={() => handleNavClick("/main/collaborations")} className="block px-5 py-4 font-medium hover:bg-slate-100" href="/main/collaborations">Collaborations</Link>
-      <Link onClick={() => handleNavClick("/main/announcement")} className="block px-5 py-4 font-medium hover:bg-slate-100" href="/main/announcement">Announcements</Link>
-      <Link onClick={() => handleNavClick("/main/gallery")} className="block px-5 py-4 font-medium hover:bg-slate-100" href="/main/gallery">Gallery</Link>
-      <Link onClick={() => handleNavClick("/main/contact")} className="block px-5 py-4 font-medium hover:bg-slate-100" href="/main/contact">Contact</Link>
-    </div>
-
-    {/* Login */}
-    <div className="p-4 border-t">
-      <Link
-        onClick={() => handleNavClick("/auth/login")}
-        href="/auth/login"
-        className="flex items-center justify-center gap-2 bg-blue-600 text-white py-3 rounded-lg"
-      >
-        <LogIn size={18} /> Login
-      </Link>
-    </div>
-
+    <button onClick={closeAll} className="text-xl font-bold">✕</button>
   </div>
-)}
-    </nav>
+
+  {/* MENU */}
+  <div className="flex-1 overflow-y-auto p-2 space-y-1">
+
+    {/* SIMPLE LINKS */}
+    {[
+      { name: "Home", href: "/" },
+      { name: "About Us", href: "/main/about" },
+    ].map((item) => (
+      <Link
+        key={item.href}
+        href={item.href}
+        onClick={() => handleNavClick(item.href)}
+        className={`block px-4 py-3 rounded-lg transition
+        ${
+          isActive(item.href)
+            ? "bg-blue-50 text-blue-600 font-medium"
+            : "hover:bg-gray-100"
+        }`}
+      >
+        {item.name}
+      </Link>
+    ))}
+
+    {/* COUNCIL */}
+    <div>
+      <button
+        onClick={() => setCouncilOpen(!councilOpen)}
+        className="w-full flex justify-between px-4 py-3 font-medium"
+      >
+        Council <span>{councilOpen ? "▲" : "▼"}</span>
+      </button>
+
+      {councilOpen && (
+        <div className="pl-4 space-y-1">
+          <Link href="/main/council/iic-structure" onClick={() => handleNavClick("/main/council/iic-structure")} className="block py-2 hover:text-blue-600">IIC Structure</Link>
+          <Link href="/main/council/student-coordinators" onClick={() => handleNavClick("/main/council/student-coordinators")} className="block py-2 hover:text-blue-600">Student Coordinators</Link>
+        </div>
+      )}
+    </div>
+
+    {/* EVENTS */}
+    <div>
+      <button
+        onClick={() => setEventsOpen(!eventsOpen)}
+        className="w-full flex justify-between px-4 py-3 font-medium"
+      >
+        Events <span>{eventsOpen ? "▲" : "▼"}</span>
+      </button>
+
+      {eventsOpen && (
+        <div className="pl-4 space-y-1">
+          <Link href="/main/events/upcoming" onClick={() => handleNavClick("/main/events/upcoming")} className="block py-2 hover:text-blue-600">Upcoming</Link>
+          <Link href="/main/events/past" onClick={() => handleNavClick("/main/events/past")} className="block py-2 hover:text-blue-600">Past</Link>
+        </div>
+      )}
+    </div>
+
+    {/* INNOVATION */}
+    <div>
+      <button
+        onClick={() => setInnovationOpen(!innovationOpen)}
+        className="w-full flex justify-between px-4 py-3 font-medium"
+      >
+        Innovation <span>{innovationOpen ? "▲" : "▼"}</span>
+      </button>
+
+      {innovationOpen && (
+        <div className="pl-4 space-y-1">
+          <Link href="/main/innovation/startups" onClick={() => handleNavClick("/main/innovation/startups")} className="block py-2 hover:text-blue-600">Startups</Link>
+          <Link href="/main/innovation/industry" onClick={() => handleNavClick("/main/innovation/industry")} className="block py-2 hover:text-blue-600">Industry</Link>
+        </div>
+      )}
+    </div>
+
+    {/* OTHER LINKS */}
+    {[
+      { name: "Collaborations", href: "/main/collaborations" },
+      { name: "Innovation Conclave", href: "/main/innovation-conclave" },
+      { name: "Announcements", href: "/main/announcement" },
+      { name: "Gallery", href: "/main/gallery" },
+      { name: "Contact", href: "/main/contact" },
+    ].map((item) => (
+      <Link
+        key={item.href}
+        href={item.href}
+        onClick={() => handleNavClick(item.href)}
+        className={`block px-4 py-3 rounded-lg transition
+        ${
+          isActive(item.href)
+            ? "bg-blue-50 text-blue-600 font-medium"
+            : "hover:bg-gray-100"
+        }`}
+      >
+        {item.name}
+      </Link>
+    ))}
+  </div>
+
+  {/* LOGIN */}
+  <div className="p-4 border-t">
+    <Link
+      href="/auth/login"
+      onClick={() => handleNavClick("/auth/login")}
+      className="block text-center bg-blue-600 text-white py-3 rounded-lg"
+    >
+      Login
+    </Link>
+  </div>
+</div>
     </>
   );
 }
+
+/* REUSABLE COMPONENTS */
+
+const Item = ({ href, label }) => (
+  <Link href={href} className="block py-1 hover:text-blue-600">
+    {label}
+  </Link>
+);
+
+const Dropdown = ({ title, open, setOpen, children }) => (
+  <div className="relative">
+    <button onClick={() => setOpen(!open)}>{title} ▾</button>
+    {open && (
+      <div className="absolute top-10 left-0 bg-white shadow-xl rounded-xl p-3 border w-56">
+        {children}
+      </div>
+    )}
+  </div>
+);
+
+const MobileLink = ({ href, label }) => {
+  return (
+    <Link href={href} className="block px-4 py-3 rounded hover:bg-gray-100">
+      {label}
+    </Link>
+  );
+};
+
+const MobileDropdown = ({ title, open, setOpen, children }) => (
+  <div>
+    <button onClick={() => setOpen(!open)} className="w-full flex justify-between px-4 py-3">
+      {title} <span>{open ? "▲" : "▼"}</span>
+    </button>
+    {open && <div className="pl-6">{children}</div>}
+  </div>
+);

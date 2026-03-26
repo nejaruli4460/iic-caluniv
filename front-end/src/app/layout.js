@@ -1,16 +1,55 @@
 import "./globals.css";
-import MainNav from "../components/MainNav";
-import Footer from "../components/Footer";
-import { headers } from "next/headers";
 import { LoaderProvider } from "@/components/context/loader-context";
 import { RouteChangeListener } from "@/components/context/RouteChangeListener";
+import { siteConfig } from "@/lib/seo";
 
 export const metadata = {
-  title: "IIC, Calcutta University",
-  description: "Innovation and Incubation Cell, Calcutta University",
+  metadataBase: new URL(siteConfig.url),
+  title: {
+    default: siteConfig.name,
+    template: "%s | IIC CU",
+  },
+  description: siteConfig.description,
+  applicationName: siteConfig.shortName,
+  keywords: siteConfig.keywords,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    url: "/",
+    title: siteConfig.name,
+    description: siteConfig.description,
+    siteName: siteConfig.shortName,
+    images: [
+      {
+        url: siteConfig.ogImage,
+        width: 1200,
+        height: 630,
+        alt: "Institute Innovation Cell, University of Calcutta",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteConfig.name,
+    description: siteConfig.description,
+    images: [siteConfig.ogImage],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   icons: {
-    icon: "/images/iic-logo.png",
-  }
+    icon: "/images/logo/iic-logo.png",
+  },
 };
 
 export default function RootLayout({ children }) {

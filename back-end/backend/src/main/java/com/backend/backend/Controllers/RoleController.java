@@ -2,6 +2,7 @@ package com.backend.backend.Controllers;
 
 import com.backend.backend.DTOs.RoleDTO;
 import com.backend.backend.Services.RoleService;
+import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -15,6 +16,7 @@ import java.util.List;
 @CrossOrigin
 @RequestMapping("/api/roles")
 @RequiredArgsConstructor
+
 public class RoleController {
     private final RoleService service;
 

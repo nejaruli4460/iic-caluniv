@@ -142,6 +142,7 @@ export default function MainNav() {
             </div>
 
             <Link href="/main/collaborations" className="hover:text-blue-600" onClick={() => handleNavClick("/main/collaborations")}>Collaborations</Link>
+            <Link href="/main/innovation-conclave" className="hover:text-blue-600" onClick={() => handleNavClick("/main/innovation-conclave")}>Innovation Conclave</Link>
             <Link href="/main/announcement" className="hover:text-blue-600" onClick={() => handleNavClick("/main/announcement")}>Announcements</Link>
             <Link href="/main/gallery" className="hover:text-blue-600" onClick={() => handleNavClick("/main/gallery")}>Gallery</Link>
             <Link href="/main/contact" className="hover:text-blue-600" onClick={() => handleNavClick("/main/contact")}>Contact</Link>
@@ -274,6 +275,7 @@ export default function MainNav() {
       </div>
 
       <Link onClick={() => handleNavClick("/main/collaborations")} className="block px-5 py-4 font-medium hover:bg-slate-100" href="/main/collaborations">Collaborations</Link>
+      <Link onClick={() => handleNavClick("/main/innovation-conclave")} className="block px-5 py-4 font-medium hover:bg-slate-100" href="/main/innovation-conclave">Innovation Conclave</Link>
       <Link onClick={() => handleNavClick("/main/announcement")} className="block px-5 py-4 font-medium hover:bg-slate-100" href="/main/announcement">Announcements</Link>
       <Link onClick={() => handleNavClick("/main/gallery")} className="block px-5 py-4 font-medium hover:bg-slate-100" href="/main/gallery">Gallery</Link>
       <Link onClick={() => handleNavClick("/main/contact")} className="block px-5 py-4 font-medium hover:bg-slate-100" href="/main/contact">Contact</Link>
